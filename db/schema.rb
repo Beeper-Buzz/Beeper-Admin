@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_28_130300) do
+ActiveRecord::Schema.define(version: 2026_11_28_140100) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -71,13 +71,14 @@ ActiveRecord::Schema.define(version: 2026_11_28_130300) do
     t.string "text_color", default: "#f5f3f7"
     t.string "sidebar_color", default: "#170823"
     t.string "border_radius", default: "8px"
-    t.string "font_family", default: "Inter, system-ui, sans-serif"
+    t.string "font_family", default: "Michroma, sans-serif"
     t.string "color_mode", default: "system"
     t.boolean "enable_animations", default: true
     t.text "custom_css"
     t.integer "singleton_guard", default: 0, null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "accent_font_family", default: "Press Start 2P, monospace"
     t.index ["singleton_guard"], name: "index_admin_themes_on_singleton_guard", unique: true
   end
 
