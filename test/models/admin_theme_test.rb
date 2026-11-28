@@ -205,6 +205,8 @@ class AdminThemeTest < ActiveSupport::TestCase
     theme = AdminTheme.current
     assert_equal '#900093', theme.primary_color
     assert_equal 'Beeper', theme.brand_name
+    assert_equal 'Michroma, sans-serif', theme.font_family
+    assert_equal 'Press Start 2P, monospace', theme.accent_font_family
     assert theme.persisted?
   end
 
