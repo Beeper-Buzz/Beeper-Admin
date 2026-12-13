@@ -239,6 +239,21 @@ heroku ps -a $APP_NAME
 heroku ps:scale web=1 -a $APP_NAME
 ```
 
+### Scheduled tasks
+
+There is no worker dyno: ActiveJob uses the default in-process `:async` adapter, so background jobs run
+inside the web dyno. Two maintenance tasks are meant to run daily from
+[Heroku Scheduler](https://devcenter.heroku.com/articles/scheduler) (`heroku addons:create scheduler:standard`,
+which `setup-heroku.sh` does for you). Jobs are defined in the add-on's dashboard
+(`heroku addons:open scheduler -a $APP_NAME`), not in a file:
+
+| Command | Frequency | What it does |
+|---|---|---|
+| `rake affiliates:sweep` | daily | Approves pending affiliate commissions whose hold has passed |
+| `rake visitors:prune` | daily | Deletes storefront page views older than 30 days |
+
+Each prints the number of rows it touched, so `heroku logs --ps scheduler -a $APP_NAME` shows a run.
+
 ### Restart App
 
 ```bash
