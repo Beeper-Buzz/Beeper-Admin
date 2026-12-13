@@ -16,8 +16,12 @@ module Creators
     # sales_rows_limit: rows returned by GET /api/v1/creator/sales.
     # min_price: the lowest price a creator may set (free products are admin-only); a number, or a
     #   Hash of currency => number with an optional "default" key.
+    # digital_summary_extras: nil, or a callable (product, live asset) returning a Hash of extra
+    #   keys for GET /api/v1/products/:slug/digital_summary, e.g. a count read from the app's own
+    #   manifest format. Its keys never replace the standard ones.
     attr_accessor :default_share_bps, :hold_days, :marketplace_taxon_permalink, :role_name,
-                  :shipping_category_name, :max_samples, :sales_rows_limit, :min_price
+                  :shipping_category_name, :max_samples, :sales_rows_limit, :min_price,
+                  :digital_summary_extras
 
     def initialize
       @default_share_bps = 7000
@@ -28,6 +32,7 @@ module Creators
       @max_samples = 3
       @sales_rows_limit = 500
       @min_price = BigDecimal('0.5')
+      @digital_summary_extras = nil
     end
   end
 

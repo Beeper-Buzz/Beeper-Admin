@@ -4,6 +4,7 @@
 #   (Beeper::DigitalKinds, app/services/beeper/manifests/*);
 # - uploads: .glsl shaders at most 64 KB, json manifests 256 KB, .glb scenes (glTF visualizers)
 #   20 MB (Beeper::Marketplace.apply_uploads);
+# - sample_count on the digital_summary (Creators.config.digital_summary_extras);
 # - affiliate links on https://beeper.buzz unless AFFILIATE_LINK_BASE_URL is set.
 # The creators marketplace taxon is "marketplace" (CREATORS_MARKETPLACE_TAXON), which
 # rake beeper:marketplace:seed creates.

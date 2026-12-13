@@ -21,9 +21,9 @@ module Uploads
           extensions: %w[png jpg jpeg webp],
           max_bytes: 10.megabytes
         },
-        text: {
-          content_types: %w[application/json text/json text/plain text/x-glsl application/octet-stream],
-          extensions: %w[json glsl],
+        json: {
+          content_types: %w[application/json text/json text/plain],
+          extensions: %w[json],
           max_bytes: 256.kilobytes
         }
       }

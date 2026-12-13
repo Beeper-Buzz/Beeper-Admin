@@ -138,9 +138,10 @@ module Spree
       end
 
       # announcement_bar and app_links edit their settings through discrete
-      # fields rather than the JSON textarea. Both fieldsets are always in the
-      # form, so only the keys belonging to the effective section type are
-      # kept. Every other type passes through untouched.
+      # fields; the textarea renders a stored Hash via #to_s, which does not
+      # round-trip as JSON. Both fieldsets are always in the form, so only the
+      # keys belonging to the effective section type are kept. Every other
+      # type passes through untouched.
       def composed_settings(attrs)
         fields = attrs.delete(:settings_fields)
         type = attrs[:section_type].presence || @homepage_section&.section_type

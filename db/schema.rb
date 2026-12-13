@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_28_140100) do
+ActiveRecord::Schema.define(version: 2026_12_10_000000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -208,6 +208,18 @@ ActiveRecord::Schema.define(version: 2026_11_28_140100) do
     t.index ["last_seen_at"], name: "index_contacts_on_last_seen_at"
     t.index ["user_id"], name: "index_contacts_on_user_id"
     t.index ["visitor_token"], name: "index_contacts_on_visitor_token", unique: true
+  end
+
+  create_table "content_assets", force: :cascade do |t|
+    t.string "alt_text", limit: 255
+    t.string "tag", limit: 100
+    t.string "original_filename", default: "", null: false
+    t.string "content_type", default: "", null: false
+    t.integer "byte_size", default: 0, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["created_at"], name: "index_content_assets_on_created_at"
+    t.index ["tag"], name: "index_content_assets_on_tag"
   end
 
   create_table "favorites", force: :cascade do |t|
@@ -836,6 +848,19 @@ ActiveRecord::Schema.define(version: 2026_11_28_140100) do
     t.index ["variant_id"], name: "index_spree_digitals_on_variant_id"
   end
 
+  create_table "spree_entitlements", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "key", null: false
+    t.bigint "iap_transaction_id"
+    t.datetime "starts_at"
+    t.datetime "expires_at"
+    t.boolean "active", default: false, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["iap_transaction_id"], name: "index_spree_entitlements_on_iap_transaction_id"
+    t.index ["user_id", "key"], name: "index_spree_entitlements_on_user_id_and_key", unique: true
+  end
+
   create_table "spree_gateways", id: :serial, force: :cascade do |t|
     t.string "type"
     t.string "name"
@@ -849,6 +874,93 @@ ActiveRecord::Schema.define(version: 2026_11_28_140100) do
     t.text "preferences"
     t.index ["active"], name: "index_spree_gateways_on_active"
     t.index ["test_mode"], name: "index_spree_gateways_on_test_mode"
+  end
+
+  create_table "spree_iap_account_tokens", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "token", null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["token"], name: "index_spree_iap_account_tokens_on_token", unique: true
+    t.index ["user_id"], name: "index_spree_iap_account_tokens_on_user_id", unique: true
+  end
+
+  create_table "spree_iap_audit_logs", force: :cascade do |t|
+    t.bigint "iap_transaction_id", null: false
+    t.bigint "admin_user_id"
+    t.string "action", null: false
+    t.text "note"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["admin_user_id"], name: "index_spree_iap_audit_logs_on_admin_user_id"
+    t.index ["iap_transaction_id"], name: "index_spree_iap_audit_logs_on_iap_transaction_id"
+  end
+
+  create_table "spree_iap_notifications", force: :cascade do |t|
+    t.bigint "iap_transaction_id"
+    t.string "platform", null: false
+    t.string "notification_id", null: false
+    t.string "notification_type"
+    t.string "subtype"
+    t.string "environment"
+    t.text "signed_payload"
+    t.jsonb "payload", default: {}, null: false
+    t.datetime "processed_at"
+    t.string "error"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["iap_transaction_id"], name: "index_spree_iap_notifications_on_iap_transaction_id"
+    t.index ["platform", "notification_id"], name: "index_spree_iap_notifications_on_platform_notification", unique: true
+  end
+
+  create_table "spree_iap_products", force: :cascade do |t|
+    t.bigint "store_id"
+    t.string "platform", null: false
+    t.string "product_id", null: false
+    t.string "kind", default: "subscription", null: false
+    t.string "entitlement"
+    t.string "name"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["platform", "product_id"], name: "index_spree_iap_products_on_platform_product", unique: true
+    t.index ["store_id"], name: "index_spree_iap_products_on_store_id"
+  end
+
+  create_table "spree_iap_transactions", force: :cascade do |t|
+    t.bigint "user_id"
+    t.bigint "iap_product_id"
+    t.string "platform", null: false
+    t.string "product_id", null: false
+    t.string "transaction_id", null: false
+    t.string "original_transaction_id", null: false
+    t.string "order_id"
+    t.string "environment", default: "production", null: false
+    t.string "status", default: "active", null: false
+    t.boolean "auto_renew"
+    t.datetime "purchased_at"
+    t.datetime "expires_at"
+    t.datetime "grace_expires_at"
+    t.datetime "revoked_at"
+    t.string "revocation_reason"
+    t.decimal "price", precision: 12, scale: 4
+    t.string "currency"
+    t.text "signed_payload"
+    t.jsonb "payload", default: {}, null: false
+    t.datetime "verified_at"
+    t.datetime "acknowledged_at"
+    t.datetime "admin_revoked_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.datetime "store_signed_at"
+    t.string "account_token"
+    t.index ["account_token"], name: "index_spree_iap_transactions_on_account_token"
+    t.index ["created_at"], name: "index_spree_iap_transactions_on_created_at"
+    t.index ["iap_product_id"], name: "index_spree_iap_transactions_on_iap_product_id"
+    t.index ["platform", "original_transaction_id"], name: "index_spree_iap_transactions_on_platform_original"
+    t.index ["platform", "transaction_id"], name: "index_spree_iap_transactions_on_platform_txn", unique: true
+    t.index ["status"], name: "index_spree_iap_transactions_on_status"
+    t.index ["user_id"], name: "index_spree_iap_transactions_on_user_id"
   end
 
   create_table "spree_inventory_units", id: :serial, force: :cascade do |t|
@@ -2075,10 +2187,17 @@ ActiveRecord::Schema.define(version: 2026_11_28_140100) do
     t.integer "page_views", default: 0, null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "surface"
+    t.string "platform"
+    t.string "app_version"
+    t.bigint "user_id"
     t.index ["contact_id", "last_seen_at"], name: "index_visitor_sessions_on_contact_id_and_last_seen_at"
+    t.index ["contact_id", "surface", "last_seen_at"], name: "index_visitor_sessions_on_contact_surface_last_seen"
     t.index ["last_seen_at"], name: "index_visitor_sessions_on_last_seen_at"
     t.index ["order_id"], name: "index_visitor_sessions_on_order_id"
+    t.index ["surface", "last_seen_at"], name: "index_visitor_sessions_on_surface_and_last_seen_at"
     t.index ["token"], name: "index_visitor_sessions_on_token", unique: true
+    t.index ["user_id", "last_seen_at"], name: "index_visitor_sessions_on_user_id_and_last_seen_at"
   end
 
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
@@ -2127,4 +2246,5 @@ ActiveRecord::Schema.define(version: 2026_11_28_140100) do
   add_foreign_key "visitor_page_views", "visitor_sessions", on_delete: :cascade
   add_foreign_key "visitor_sessions", "contacts", on_delete: :cascade
   add_foreign_key "visitor_sessions", "spree_orders", column: "order_id", on_delete: :nullify
+  add_foreign_key "visitor_sessions", "spree_users", column: "user_id", on_delete: :nullify
 end
