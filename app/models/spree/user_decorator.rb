@@ -35,6 +35,8 @@ module Spree
     end
 
     def display_name=(value)
+      return if leave_profile_unbuilt?(value)
+
       delegated_profile.handle = value
     end
 
@@ -43,6 +45,8 @@ module Spree
     end
 
     def bio=(value)
+      return if leave_profile_unbuilt?(value)
+
       delegated_profile.bio = value
     end
 
@@ -51,6 +55,8 @@ module Spree
     end
 
     def website=(value)
+      return if leave_profile_unbuilt?(value)
+
       delegated_profile.website = value
     end
 
@@ -60,6 +66,8 @@ module Spree
       end
 
       define_method("#{field}=") do |value|
+        next if leave_profile_unbuilt?(value)
+
         links = (delegated_profile.links || {}).dup
         if value.to_s.strip.empty?
           links.delete(field.to_s)
@@ -84,6 +92,14 @@ module Spree
 
     def delegated_profile
       profile || build_profile
+    end
+
+    # The admin Users form and the web's account form send every profile field, blank or not.
+    # A blank value for a user with no profile changes nothing, so it must not build one: that
+    # saved an empty public profile for every user saved in the admin, and on a refused save the
+    # unsaved profile reached the edit page's Profile panel.
+    def leave_profile_unbuilt?(value)
+      profile.nil? && value.to_s.strip.empty?
     end
 
     def normalize_social_handles
