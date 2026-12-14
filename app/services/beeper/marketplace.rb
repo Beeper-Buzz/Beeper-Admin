@@ -16,7 +16,19 @@ module Beeper
     def install!
       Beeper::DigitalKinds.install!
       Uploads.configure { |config| apply_uploads(config) }
+      Creators.configure { |config| apply_digital_summary(config) }
       apply_affiliates(Affiliates.config)
+    end
+
+    # GET /api/v1/products/:slug/digital_summary also carries sample_count (BeeperNative reads it):
+    # the length of the manifest's "samples" list, or nil when it has none. The generic summary
+    # no longer has the key; Creators.config.digital_summary_extras is the hook for it.
+    def apply_digital_summary(config)
+      config.digital_summary_extras = lambda do |_product, asset|
+        samples = asset.manifest.is_a?(Hash) ? asset.manifest['samples'] : nil
+        { sample_count: samples.is_a?(Array) ? samples.size : nil }
+      end
+      config
     end
 
     # Splits the generic json/glsl text rule: manifests stay at 256 KB, shaders get the visualizer

@@ -1,11 +1,14 @@
-# Force-upgrade gate for the mobile app: users below `version` are blocked.
+# Force-upgrade gate for the mobile app: users below `version` are blocked. The app's bundle id
+# comes from APP_BUNDLE_ID (Beeper: com.beeper.Buzz when unset).
 class AppSetting < ApplicationRecord
-  DEFAULT_NAME = 'com.beeper.Buzz'.freeze
+  DEFAULT_NAME = (ENV['APP_BUNDLE_ID'].presence || 'com.beeper.Buzz').freeze
   BOTH = 'ios-android'.freeze
   PLATFORMS = [BOTH, 'ios', 'android'].freeze
   # Platforms an app can ask for; 'ios-android' records apply to both.
   CLIENT_PLATFORMS = %w[ios android].freeze
   GATE_OFF = '0.0.0'.freeze
+
+  attribute :name, :string, default: -> { DEFAULT_NAME }
 
   # Admin override: save an iOS minimum the App Store doesn't serve yet.
   attribute :allow_ahead_of_store, :boolean, default: false

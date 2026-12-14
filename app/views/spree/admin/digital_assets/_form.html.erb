@@ -19,7 +19,10 @@
     <div class="form-group">
       <%= f.label :files, 'Add files' %>
       <%= f.file_field :files, multiple: true %>
-      <small class="form-text text-muted">Audio (wav, aiff, flac, mp3) up to 50 MB each, images (png, jpg, webp) up to 10 MB, json or glsl up to 256 KB. File names must be unique within the asset.</small>
+      <small class="form-text text-muted">
+        <%= Uploads.config.rules.values.map { |rule| "#{rule[:extensions].join(', ')} up to #{number_to_human_size(rule[:max_bytes])}" }.join('; ') %> each.
+        File names must be unique within the asset.
+      </small>
     </div>
   </div>
   <div class="col-12 col-md-6">

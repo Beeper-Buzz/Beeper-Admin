@@ -11,9 +11,11 @@
 module Profiles
   class Config
     attr_writer :reserved_handles, :reserved_prefixes, :blocked_terms, :moderation_email, :avatar_url_hosts
-    attr_accessor :extra_reserved_handles, :links_keys, :handle_cooldown, :avatar_max_bytes,
-                  :avatar_content_types, :avatar_size, :avatar_variants, :moderation_dir,
-                  :favorites_limit, :avatar_fallback, :rate_limits, :reserved_handle_roles
+    attr_accessor :extra_reserved_handles, :links_keys, :handle_cooldown, :report_limit,
+                  :report_window, :avatar_max_bytes, :avatar_content_types, :avatar_size,
+                  :avatar_variants, :moderation_dir, :favorites_limit, :avatar_fallback,
+                  :rate_limits, :reserved_handle_roles,
+                  :handle_cooldown, :favorites_limit, :rate_limits
 
     def initialize
       @extra_reserved_handles = []

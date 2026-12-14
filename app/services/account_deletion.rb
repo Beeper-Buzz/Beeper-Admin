@@ -1,10 +1,10 @@
 # Deletes a customer's account at their own request (app-store account deletion).
 #
 # Deleted:    OAuth access tokens and grants (revoked), the user's own content (favorites,
-#             follows, messages, live stream likes, push subscriptions, avatar), the public
-#             profile and its photo, blocks either way, reports about the user's profile, saved
-#             addresses no order uses, saved payment sources, and open carts that never took a
-#             payment.
+#             follows, messages, live stream likes, push subscriptions, avatar), the public profile and its photo,
+#             blocks either way, reports about the user's profile, saved addresses no order
+#             uses, saved payment sources no remaining payment uses, and open carts that never
+#             took a payment. Sources a remaining payment uses are detached from the user instead.
 # Anonymized: the user row (email -> deleted-<id>@invalid, login/profile/tokens/IPs cleared,
 #             password scrambled), then soft-deleted (acts_as_paranoid). The original email can
 #             sign up again.

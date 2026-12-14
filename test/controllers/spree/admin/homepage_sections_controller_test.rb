@@ -46,10 +46,10 @@ class Spree::Admin::HomepageSectionsControllerTest < ActionDispatch::Integration
     section = HomepageSection.create!(title: 'Links', section_type: 'app_links', position: 0,
                                       settings: { 'ios_url' => '', 'android_url' => '' })
     patch admin_homepage_section_path(section), params: { homepage_section: {
-      settings_fields: { ios_url: 'https://apps.apple.com/app/id1661874489' }
+      settings_fields: { ios_url: 'https://apps.apple.com/app/id1234567890' }
     } }
     section.reload
-    assert_equal 'https://apps.apple.com/app/id1661874489', section.settings['ios_url']
+    assert_equal 'https://apps.apple.com/app/id1234567890', section.settings['ios_url']
     assert_equal '', section.settings['android_url']
     assert_kind_of Hash, section.settings
   end
@@ -71,22 +71,22 @@ class Spree::Admin::HomepageSectionsControllerTest < ActionDispatch::Integration
     assert_select 'input[name="homepage_section[settings_fields][android_url]"]'
   end
 
-  test 'leaves the raw settings textarea behaviour intact for other types' do
+  test 'other types keep the JSON textarea and ignore the callout fields' do
     post admin_homepage_sections_path, params: { homepage_section: {
       title: 'Hero', section_type: 'hero', position: 0, settings: '{"a":1}',
       settings_fields: { message: 'ignored' }
     } }
     section = HomepageSection.last
     assert_equal 'hero', section.section_type
-    # Pre-existing behaviour, deliberately unchanged: the textarea value is stored as a JSON string.
-    assert_equal '{"a":1}', section.settings
+    # The textarea's JSON is stored parsed (HomepageSection#settings=), and the callout fields are dropped.
+    assert_equal({ 'a' => 1 }, section.settings)
   end
 
   test 'rejects a scheme-less store url instead of flashing success' do
     assert_no_difference 'HomepageSection.count' do
       post admin_homepage_sections_path, params: { homepage_section: {
         title: 'Links', section_type: 'app_links', position: 0,
-        settings_fields: { ios_url: 'apps.apple.com/app/id1661874489' }
+        settings_fields: { ios_url: 'apps.apple.com/app/id1234567890' }
       } }
     end
     assert_response :ok # re-rendered :new, not a redirect
@@ -98,7 +98,7 @@ class Spree::Admin::HomepageSectionsControllerTest < ActionDispatch::Integration
     assert_no_difference 'HomepageSection.count' do
       post admin_homepage_sections_path, params: { homepage_section: {
         title: 'Bar', section_type: 'announcement_bar', position: 0,
-        settings_fields: { message: 'Hi', cta_href: 'beeper.buzz/app' }
+        settings_fields: { message: 'Hi', cta_href: 'example.com/app' }
       } }
     end
     assert_match(/Button link/, flash[:error].to_s)

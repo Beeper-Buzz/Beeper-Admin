@@ -42,9 +42,10 @@ class Spree::Api::V1::LegacyUserProfileTest < ActionDispatch::IntegrationTest
       assert_equal 200, json['response_code']
       assert_equal @owner.id, data['id']
       assert_equal '', data['email']
-      # Beeper keeps the keys, blanked, so its web profile page keeps working (render_profile).
+      # Beeper keeps the keys, blanked, so the web's profile page keeps working (render_profile).
       assert_equal [], data['public_favorites']
-      assert_equal [0, 0], data.values_at('followers_count', 'following_count')
+      assert_equal 0, data['followers_count']
+      assert_equal 0, data['following_count']
       refute_includes response.body, @product.slug
     end
     assert_equal true, get_profile(headers: auth(@viewer))['is_following']

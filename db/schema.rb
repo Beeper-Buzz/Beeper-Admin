@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 2026_11_26_120100) do
+ActiveRecord::Schema.define(version: 2026_12_10_000000) do
 
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
@@ -63,21 +63,22 @@ ActiveRecord::Schema.define(version: 2026_11_26_120100) do
   end
 
   create_table "admin_themes", force: :cascade do |t|
-    t.string "brand_name", default: "Admin"
-    t.string "primary_color", default: "#6366f1"
-    t.string "secondary_color", default: "#8b5cf6"
-    t.string "surface_color", default: "#1a1a2e"
-    t.string "background_color", default: "#0f0f1a"
-    t.string "text_color", default: "#e2e8f0"
-    t.string "sidebar_color", default: "#16162a"
+    t.string "brand_name", default: "Beeper"
+    t.string "primary_color", default: "#900093"
+    t.string "secondary_color", default: "#ff008a"
+    t.string "surface_color", default: "#1d0b2b"
+    t.string "background_color", default: "#14001f"
+    t.string "text_color", default: "#f5f3f7"
+    t.string "sidebar_color", default: "#170823"
     t.string "border_radius", default: "8px"
-    t.string "font_family", default: "Inter, system-ui, sans-serif"
+    t.string "font_family", default: "Michroma, sans-serif"
     t.string "color_mode", default: "system"
     t.boolean "enable_animations", default: true
     t.text "custom_css"
     t.integer "singleton_guard", default: 0, null: false
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "accent_font_family", default: "Press Start 2P, monospace"
     t.index ["singleton_guard"], name: "index_admin_themes_on_singleton_guard", unique: true
   end
 
@@ -199,6 +200,14 @@ ActiveRecord::Schema.define(version: 2026_11_26_120100) do
     t.text "ip"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "visitor_token"
+    t.string "name"
+    t.bigint "user_id"
+    t.datetime "last_seen_at"
+    t.boolean "email_opt_in", default: false, null: false
+    t.index ["last_seen_at"], name: "index_contacts_on_last_seen_at"
+    t.index ["user_id"], name: "index_contacts_on_user_id"
+    t.index ["visitor_token"], name: "index_contacts_on_visitor_token", unique: true
   end
 
   create_table "content_assets", force: :cascade do |t|
@@ -323,7 +332,9 @@ ActiveRecord::Schema.define(version: 2026_11_26_120100) do
     t.json "settings"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.string "page_key", default: "home", null: false
     t.index ["is_visible"], name: "index_homepage_sections_on_is_visible"
+    t.index ["page_key", "position"], name: "index_homepage_sections_on_page_key_and_position"
     t.index ["position"], name: "index_homepage_sections_on_position"
     t.index ["section_type"], name: "index_homepage_sections_on_section_type"
   end
@@ -405,8 +416,17 @@ ActiveRecord::Schema.define(version: 2026_11_26_120100) do
     t.bigint "receiver_id"
     t.bigint "thread_table_id"
     t.text "message"
+    t.string "direction"
+    t.string "channel"
+    t.bigint "author_id"
+    t.string "external_id"
+    t.datetime "read_at"
+    t.string "delivery_status"
+    t.index ["author_id"], name: "index_messages_on_author_id"
+    t.index ["external_id"], name: "index_messages_on_external_id"
     t.index ["receiver_type", "receiver_id"], name: "index_messages_on_receiver"
     t.index ["sender_type", "sender_id"], name: "index_messages_on_sender"
+    t.index ["thread_table_id", "id"], name: "index_messages_on_thread_table_id_and_id"
     t.index ["thread_table_id"], name: "index_messages_on_thread_table_id"
   end
 
@@ -488,6 +508,46 @@ ActiveRecord::Schema.define(version: 2026_11_26_120100) do
     t.index ["eligible"], name: "index_spree_adjustments_on_eligible"
     t.index ["order_id"], name: "index_spree_adjustments_on_order_id"
     t.index ["source_id", "source_type"], name: "index_spree_adjustments_on_source_id_and_source_type"
+  end
+
+  create_table "spree_admin_native_app_versions", force: :cascade do |t|
+    t.string "platform", null: false
+    t.string "minimum_version"
+    t.string "recommended_version"
+    t.string "update_url"
+    t.boolean "allow_ahead_of_store", default: false, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["platform"], name: "index_spree_admin_native_app_versions_on_platform", unique: true
+  end
+
+  create_table "spree_admin_native_devices", force: :cascade do |t|
+    t.string "owner_type", null: false
+    t.bigint "owner_id", null: false
+    t.string "name", null: false
+    t.string "platform"
+    t.string "token_digest", null: false
+    t.string "push_token"
+    t.boolean "push_enabled", default: true, null: false
+    t.datetime "last_used_at"
+    t.datetime "revoked_at"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["owner_type", "owner_id"], name: "index_spree_admin_native_devices_on_owner"
+    t.index ["token_digest"], name: "index_spree_admin_native_devices_on_token_digest", unique: true
+  end
+
+  create_table "spree_admin_native_pairings", force: :cascade do |t|
+    t.string "owner_type", null: false
+    t.bigint "owner_id", null: false
+    t.string "code_digest", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.bigint "device_id"
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.index ["code_digest"], name: "index_spree_admin_native_pairings_on_code_digest", unique: true
+    t.index ["owner_type", "owner_id"], name: "index_spree_admin_native_pairings_on_owner"
   end
 
   create_table "spree_affiliate_commission_rules", id: :serial, force: :cascade do |t|
@@ -2248,6 +2308,21 @@ ActiveRecord::Schema.define(version: 2026_11_26_120100) do
     t.boolean "stale"
     t.datetime "created_at", precision: 6, null: false
     t.datetime "updated_at", precision: 6, null: false
+    t.bigint "contact_id"
+    t.string "status", default: "open", null: false
+    t.string "channel"
+    t.string "subject"
+    t.bigint "assignee_id"
+    t.datetime "snoozed_until"
+    t.datetime "last_message_at"
+    t.integer "staff_unread_count", default: 0, null: false
+    t.integer "customer_unread_count", default: 0, null: false
+    t.bigint "visitor_session_id"
+    t.index ["assignee_id"], name: "index_thread_tables_on_assignee_id"
+    t.index ["contact_id"], name: "index_thread_tables_on_contact_id"
+    t.index ["status", "last_message_at"], name: "index_thread_tables_on_status_and_last_message_at"
+    t.index ["updated_at"], name: "index_thread_tables_on_updated_at"
+    t.index ["visitor_session_id"], name: "index_thread_tables_on_visitor_session_id"
   end
 
   create_table "user_follows", force: :cascade do |t|
@@ -2257,6 +2332,47 @@ ActiveRecord::Schema.define(version: 2026_11_26_120100) do
     t.datetime "updated_at", precision: 6, null: false
   end
 
+  create_table "visitor_page_views", force: :cascade do |t|
+    t.bigint "visitor_session_id", null: false
+    t.text "url", null: false
+    t.string "title"
+    t.datetime "created_at", null: false
+    t.index ["created_at"], name: "index_visitor_page_views_on_created_at"
+    t.index ["visitor_session_id", "created_at"], name: "index_visitor_page_views_on_visitor_session_id_and_created_at"
+  end
+
+  create_table "visitor_sessions", force: :cascade do |t|
+    t.bigint "contact_id", null: false
+    t.string "token", null: false
+    t.datetime "started_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.text "current_url"
+    t.string "current_title"
+    t.text "referrer"
+    t.string "utm_source"
+    t.string "utm_medium"
+    t.string "utm_campaign"
+    t.text "user_agent"
+    t.string "device"
+    t.string "ip"
+    t.string "country"
+    t.bigint "order_id"
+    t.integer "page_views", default: 0, null: false
+    t.datetime "created_at", precision: 6, null: false
+    t.datetime "updated_at", precision: 6, null: false
+    t.string "surface"
+    t.string "platform"
+    t.string "app_version"
+    t.bigint "user_id"
+    t.index ["contact_id", "last_seen_at"], name: "index_visitor_sessions_on_contact_id_and_last_seen_at"
+    t.index ["contact_id", "surface", "last_seen_at"], name: "index_visitor_sessions_on_contact_surface_last_seen"
+    t.index ["last_seen_at"], name: "index_visitor_sessions_on_last_seen_at"
+    t.index ["order_id"], name: "index_visitor_sessions_on_order_id"
+    t.index ["surface", "last_seen_at"], name: "index_visitor_sessions_on_surface_and_last_seen_at"
+    t.index ["token"], name: "index_visitor_sessions_on_token", unique: true
+    t.index ["user_id", "last_seen_at"], name: "index_visitor_sessions_on_user_id_and_last_seen_at"
+  end
+
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "affiliate_clicks", "affiliate_accounts", on_delete: :cascade
   add_foreign_key "affiliate_commissions", "affiliate_accounts"
@@ -2264,6 +2380,7 @@ ActiveRecord::Schema.define(version: 2026_11_26_120100) do
   add_foreign_key "affiliate_commissions", "spree_orders", column: "order_id"
   add_foreign_key "affiliate_payouts", "affiliate_accounts"
   add_foreign_key "app_feedbacks", "spree_users", column: "user_id", on_delete: :nullify
+  add_foreign_key "contacts", "spree_users", column: "user_id", on_delete: :nullify
   add_foreign_key "favorites", "spree_users", column: "user_id"
   add_foreign_key "favorites", "spree_variants", column: "variant_id"
   add_foreign_key "firmware_images", "firmware_bundles"
@@ -2273,6 +2390,7 @@ ActiveRecord::Schema.define(version: 2026_11_26_120100) do
   add_foreign_key "live_stream_contacts", "live_streams"
   add_foreign_key "live_streams", "spree_users", column: "actor_id"
   add_foreign_key "live_streams", "thread_tables"
+  add_foreign_key "messages", "spree_users", column: "author_id", on_delete: :nullify
   add_foreign_key "messages", "thread_tables"
   add_foreign_key "push_notifications", "spree_users", column: "sent_by_id"
   add_foreign_key "push_subscriptions", "spree_users", column: "user_id"
@@ -2312,4 +2430,11 @@ ActiveRecord::Schema.define(version: 2026_11_26_120100) do
   add_foreign_key "spree_user_blocks", "spree_users", column: "blocker_id"
   add_foreign_key "spree_user_profiles", "spree_users", column: "user_id"
   add_foreign_key "spree_user_tracks", "spree_users", column: "user_id", on_delete: :cascade
+  add_foreign_key "thread_tables", "contacts", on_delete: :nullify
+  add_foreign_key "thread_tables", "spree_users", column: "assignee_id", on_delete: :nullify
+  add_foreign_key "thread_tables", "visitor_sessions", on_delete: :nullify
+  add_foreign_key "visitor_page_views", "visitor_sessions", on_delete: :cascade
+  add_foreign_key "visitor_sessions", "contacts", on_delete: :cascade
+  add_foreign_key "visitor_sessions", "spree_orders", column: "order_id", on_delete: :nullify
+  add_foreign_key "visitor_sessions", "spree_users", column: "user_id", on_delete: :nullify
 end
