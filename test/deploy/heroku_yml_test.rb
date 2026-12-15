@@ -11,8 +11,10 @@ class HerokuYmlTest < ActiveSupport::TestCase
     assert_equal ["bundle exec rails db:migrate"], @config.dig("release", "command")
   end
 
-  test "the web process is unchanged: assets precompile at boot, on the web dyno" do
-    assert_includes @config.dig("run", "web"), "rake assets:precompile"
+  # The trunk precompiles at boot; this fork precompiles in the image build instead (Dockerfile),
+  # so a booting dyno never runs it (it pushed a 512 MB dyno into R14s and H12s).
+  test "the web process only serves: assets are precompiled in the image, not at boot" do
+    refute_includes @config.dig("run", "web"), "assets:precompile"
     assert_includes @config.dig("run", "web"), "rails server"
     assert_equal "Dockerfile", @config.dig("build", "docker", "web")
   end

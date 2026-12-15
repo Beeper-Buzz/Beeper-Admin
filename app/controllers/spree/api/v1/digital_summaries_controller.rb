@@ -4,12 +4,12 @@ module Spree
       # What a digital product contains, for its public product page. No auth.
       #
       #   GET /api/v1/products/:slug/digital_summary
-      #       200 { product_id, slug, kind, version, file_count, byte_size, sample_count,
+      #       200 { product_id, slug, kind, version, file_count, byte_size,
       #             files: [{ filename, byte_size, content_type }], creator: { handle, name } | null }
       #       404 unless the product is on sale and has a published asset
       #
-      # Describes the live (highest published) version. sample_count is the length of the
-      # manifest's "samples" list, or null when it has none. No download links.
+      # Describes the live (highest published) version. No download links. An app adds its own
+      # keys (read from its manifest format, say) with Creators.config.digital_summary_extras.
       class DigitalSummariesController < Spree::Api::BaseController
         include Profiles::ApiResponses
 
@@ -20,19 +20,18 @@ module Spree
           asset = product && live_asset(product)
           return render_not_found unless asset
 
-          samples = asset.manifest.is_a?(Hash) ? asset.manifest['samples'] : nil
           files = asset.file_entries
-          render json: {
+          summary = {
             product_id: product.id,
             slug: product.slug,
             kind: asset.kind,
             version: asset.version,
             file_count: files.size,
             byte_size: asset.byte_size,
-            sample_count: samples.is_a?(Array) ? samples.size : nil,
             files: files.map { |file| file.slice(:filename, :byte_size, :content_type) },
             creator: Creators.identity(product)
           }
+          render json: extras(product, asset).merge(summary)
         end
 
         private
@@ -40,6 +39,12 @@ module Spree
         def live_asset(product)
           Spree::DigitalAsset.published.where(variant_id: product.variants_including_master.select(:id))
                              .order(version: :desc, id: :desc).first
+        end
+
+        def extras(product, asset)
+          hook = Creators.config.digital_summary_extras
+          extra = hook&.call(product, asset)
+          extra.is_a?(Hash) ? extra.symbolize_keys : {}
         end
       end
     end

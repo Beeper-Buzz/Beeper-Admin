@@ -55,6 +55,16 @@ else
   echo "   ✓ Postgres added"
 fi
 
+# Add Heroku Scheduler (daily maintenance tasks; there is no worker dyno, ActiveJob runs in web)
+echo ""
+echo "2️⃣b Adding Heroku Scheduler (free)..."
+if heroku addons:info scheduler -a $APP_NAME &> /dev/null; then
+  echo "   ✓ Scheduler already added"
+else
+  heroku addons:create scheduler:standard -a $APP_NAME
+  echo "   ✓ Scheduler added. Add the two daily jobs in its dashboard (see HEROKU_DEPLOYMENT.md, Scheduled tasks)"
+fi
+
 # Set stack
 echo ""
 echo "3️⃣  Setting stack to container..."

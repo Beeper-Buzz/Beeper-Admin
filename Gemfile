@@ -69,6 +69,9 @@ gem 'paperclip', '~> 6.1.0'
 gem 'sprockets-helpers', '~> 1.2.1'
 
 gem 'rest-client'
+
+# In-app purchase verification (StoreKit 2 JWS, App Store Server API, Google Play service-account tokens)
+gem 'jwt', '~> 2.7'
 # Tool to create APi and it's documentation
 gem 'swagger-blocks'
 

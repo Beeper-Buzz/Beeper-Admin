@@ -16,6 +16,15 @@
     </ul>
   <% end %>
 
+  <% if can? :admin, Spree::IapTransaction %>
+    <ul class="nav nav-sidebar border-bottom" id="sidebarIapOrders">
+      <%# Built by hand: the tab helper titleizes labels ("Iap Orders"). %>
+      <li class="sidebar-menu-item d-block w-100 position-relative <%= 'selected' if %w[iap_transactions iap_products].include?(controller_name) %>">
+        <%= link_to_with_icon 'list.svg', 'IAP Orders', spree.admin_iap_transactions_path, class: 'w-100 p-3 d-flex align-items-center' %>
+      </li>
+    </ul>
+  <% end %>
+
   <% if can?(:admin, Spree::ReturnAuthorization) || can?(:admin, Spree::CustomerReturn) %>
     <ul class="nav nav-sidebar border-bottom" id="sidebarReturn">
       <%= main_menu_tree Spree.t(:returns), icon: "returns.svg", sub_menu: "returns", url: "#sidebar-returns" %>
@@ -86,15 +95,23 @@
     </ul>
   <% end %>
 
+  <% if can? :admin, ContentAsset %>
+    <ul class="nav nav-sidebar border-bottom" id="sidebarContentAssets">
+      <%= tab :content_assets, icon: 'images.svg', url: admin_content_assets_path %>
+    </ul>
+  <% end %>
+
   <% if can? :admin, PushNotification %>
     <ul class="nav nav-sidebar border-bottom" id="sidebarPushNotifications">
       <%= tab :push_notifications, icon: 'message.svg', url: admin_push_notifications_path %>
     </ul>
   <% end %>
 
-  <ul class="nav nav-sidebar border-bottom" id="sidebarAppSettings">
-    <%= tab :app_settings, icon: 'settings.svg', url: admin_app_settings_path %>
-  </ul>
+  <% if can? :admin, AppSetting %>
+    <ul class="nav nav-sidebar border-bottom" id="sidebarAppSettings">
+      <%= tab :app_settings, icon: 'settings.svg', url: admin_app_settings_path %>
+    </ul>
+  <% end %>
 
   <% if Spree.user_class && can?(:admin, Spree.user_class) %>
     <ul class="nav nav-sidebar border-bottom" id="sidebarUser">

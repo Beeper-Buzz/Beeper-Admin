@@ -74,12 +74,12 @@ class CreatorStorefrontTest < ActionDispatch::IntegrationTest
     assert_operator count, :<=, 4, "#{count} queries on assets, profiles and applications"
   end
 
-  test 'digital_summary returns kind, sample count, byte size for published only' do
+  test 'digital_summary returns kind, version, files and byte size for published only' do
     get "/api/v1/products/#{@product.slug}/digital_summary"
     assert_response :success
     assert_equal 'pack', json['kind']
     assert_equal 1, json['version']
-    assert_equal 2, json['sample_count']
+    assert_equal %w[byte_size creator file_count files kind product_id slug version], json.keys.sort
     assert_equal 2, json['file_count']
     assert_equal DigitalAssetsTestHelper::WAV_BYTES.bytesize * 2, json['byte_size']
     assert_equal %w[kick.wav snare.wav], json['files'].map { |f| f['filename'] }.sort
@@ -105,6 +105,30 @@ class CreatorStorefrontTest < ActionDispatch::IntegrationTest
     draft.attach_files!([digital_blob(DigitalAssetsTestHelper::WAV_BYTES, 'new.wav')])
     get "/api/v1/products/#{@product.slug}/digital_summary"
     assert_equal 1, json['version']
+    assert_equal 2, json['file_count']
+  end
+
+  test 'digital_summary adds the app keys from Creators.config.digital_summary_extras' do
+    Creators.config.digital_summary_extras = lambda do |product, asset|
+      samples = asset.manifest['samples']
+      { sample_count: samples.is_a?(Array) ? samples.size : nil, kind: 'overridden', slug_seen: product.slug }
+    end
+    get "/api/v1/products/#{@product.slug}/digital_summary"
+    assert_response :success
     assert_equal 2, json['sample_count']
+    assert_equal @product.slug, json['slug_seen']
+    assert_equal 'pack', json['kind'], 'extras never replace the standard keys'
+  ensure
+    Creators.reset_config!
+  end
+
+  test "Beeper's digital_summary extras add sample_count from the manifest's samples" do
+    Beeper::Marketplace.apply_digital_summary(Creators.config)
+    get "/api/v1/products/#{@product.slug}/digital_summary"
+    assert_response :success
+    assert_equal 2, json['sample_count']
+    assert_equal 1, json['version']
+  ensure
+    Creators.reset_config!
   end
 end

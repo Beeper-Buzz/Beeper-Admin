@@ -1,7 +1,7 @@
 require "test_helper"
 
 class CommunityGuidelinesSeedTest < ActiveSupport::TestCase
-  SEED = Rails.root.join("db/seeds/011_community_guidelines.rb")
+  SEED = Rails.root.join("db/seeds/500_community_guidelines.rb")
 
   def pages
     ActiveRecord::Base.connection.select_all("SELECT title, body FROM spree_pages WHERE slug = 'community-guidelines'").to_a

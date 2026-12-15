@@ -3,7 +3,7 @@ require_relative '../config/environment'
 require 'rails/test_help'
 require 'webmock/minitest'
 
-# Tests never reach real third-party services (the track generator, ...).
+# Tests never reach real third-party services (the track generator, App Store, Google Play, ...).
 WebMock.disable_net_connect!(allow_localhost: true)
 
 # config/initializers/active_storage.rb points every environment at S3; tests use local disk.

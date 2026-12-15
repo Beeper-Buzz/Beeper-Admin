@@ -35,9 +35,10 @@ Upstream merges stay easy when Beeper code lives in files upstream never has.
 1. Images: `app/assets/images/beeper/`. `beeper_brand.rb` points `COMPANY_LOGO`,
    `COMPANY_BACKGROUND`, `LOGIN_BACKGROUND` and `SITE_TITLE` at Beeper's, since the inherited
    views fall back to the boilerplate's.
-1. Seeds: Beeper seeds share the `db/seeds/NNN_*.rb` sequence with upstream's. When an upstream
-   seed arrives with a number this fork already uses, renumber the incoming file, not the one
-   already deployed.
+1. Seeds: upstream owns `db/seeds/000`-`099` and a fork's own seeds sit in `500`-`999`
+   (`config/product_name.yml` says `beeper`; `test/trunk/seed_ordinal_test.rb` checks it, and
+   lets a fork carry the trunk's own 000-099 seeds). Beeper's community guidelines seed is
+   `500_community_guidelines.rb`.
 
 ## Merging upstream
 
@@ -55,6 +56,8 @@ conflicts, and check that nothing Beeper relies on was deleted.
 
 1. `master` is the trunk; branch from it and open PRs against it.
 1. Do not upgrade version-locked dependencies (Ruby, Rails, Spree, Puma).
+1. `config/initializers/dotenv.rb` requires a set of env vars in development and test; placeholder
+   values are enough to run the suite.
 1. Tests: `bundle exec rails db:test:prepare && DISABLE_SPRING=1 bundle exec rails test`
    (add `OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES` on macOS).
 1. Deploys go to Heroku with Docker (`heroku.yml`): assets are precompiled in the image and
